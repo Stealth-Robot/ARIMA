@@ -86,6 +86,43 @@ def index():
         can_edit=current_user.is_editor_or_admin, title_width=_title_width())
 
 
+SEARCH_LIMIT = 50
+
+
+@simul_bp.route('/search')
+@login_required
+def search():
+    """Search every list. A word that is a participant's name narrows to titles they have
+    a status on; any other word must appear in the title."""
+    query = request.args.get('q', '').strip()
+    words = query.casefold().split()
+    if not words:
+        return ''
+    by_name = {u.username.casefold(): u for u in _participants()}
+    named = [by_name[w] for w in dict.fromkeys(words) if w in by_name]
+    title_words = [w for w in words if w not in by_name]
+    q = SimulShow.query
+    for w in title_words:
+        q = q.filter(SimulShow.title.ilike(f'%{w}%'))
+    shows = q.all()
+    statuses = {}
+    if named and shows:
+        for st in (SimulStatus.query
+                   .filter(SimulStatus.show_id.in_([s.id for s in shows]),
+                           SimulStatus.user_id.in_([u.id for u in named])).all()):
+            statuses.setdefault(st.show_id, {})[st.user_id] = st
+    # A name word also matches a title containing it, so a title like "Rose" stays findable.
+    shows = [s for s in shows
+             if all(u.id in statuses.get(s.id, {}) or u.username.casefold() in s.title.casefold()
+                    for u in named)]
+    lead = title_words[0] if title_words else ''
+    shows.sort(key=lambda s: (not s.title.casefold().startswith(lead), BUCKETS.index(s.bucket),
+                              -(s.year or 9999), s.title.casefold()))
+    return render_template('fragments/simul_search_results.html', query=query,
+                           shows=shows[:SEARCH_LIMIT], more=len(shows) > SEARCH_LIMIT,
+                           named=named, statuses=statuses)
+
+
 TITLE_WIDTH_RANGE = (120, 900)
 
 

@@ -31,15 +31,26 @@
 </head>
 <body class="bg-primary-bg text-primary-text" style="font-family: Arial, Helvetica, sans-serif;">
     <nav class="sticky top-0 z-30 h-11 bg-navbar-bg text-navbar-text flex items-center whitespace-nowrap text-base-" style="gap: 0.75rem; padding: 0 0.75rem;">
-        <a href="{{ url_for('simul.index') }}" class="font-bold no-underline text-navbar-text">🥬 Lettuce Simuls</a>
-        <span class="flex-1"></span>
+        <a href="{{ url_for('simul.index') }}" class="font-bold no-underline text-navbar-text">🥬<span class="hidden md:inline"> Lettuce Simuls</span></a>
+        {% if current_user.is_authenticated %}
+        <div class="relative flex-1 min-w-0" style="max-width:20rem;">
+            <input id="simul-search" type="search" name="q" placeholder="Search titles or names…" autocomplete="off"
+                   hx-get="{{ url_for('simul.search') }}" hx-trigger="input changed delay:200ms, search" hx-target="#simul-search-results"
+                   class="w-full text-sm- py-0.5 px-2 rounded border border-border bg-secondary-bg text-primary-text">
+            {# Mobile pins the panel under the navbar so it can use the full screen width. #}
+            <div id="simul-search-results"
+                 class="hidden fixed left-2 right-2 top-14 md:absolute md:top-full md:left-0 md:right-auto md:w-96 md:mt-1 z-40 overflow-y-auto bg-secondary-bg border border-border rounded whitespace-normal"
+                 style="max-height:25rem; box-shadow:0 0.25rem 0.75rem rgba(0,0,0,0.3);"></div>
+        </div>
+        {% endif %}
+        <span class="hidden md:block flex-1"></span>
         {% if current_user.is_authenticated %}
         <span class="flex items-center gap-2">
             <img src="{{ current_user.profile_image or url_for('static', filename='img/default_image.png') }}" alt=""
                  referrerpolicy="no-referrer"
                  onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/default_image.png') }}'"
                  style="width: 1.375rem; height: 1.375rem;" class="rounded-full object-cover">
-            <span>{{ current_user.username }}</span>
+            <span class="hidden md:inline">{{ current_user.username }}</span>
             <form method="post" action="{{ url_for('auth.logout') }}" class="m-0 inline">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="bg-transparent border border-border text-navbar-text text-sm- py-0.5 px-2 rounded cursor-pointer">Logout</button>
@@ -72,6 +83,29 @@
         var m = document.querySelector('meta[name=csrf-token]');
         if (m) e.detail.headers['X-CSRFToken'] = m.getAttribute('content');
     });
+
+    // --- Search: results panel opens with results, closes on Escape or a click elsewhere; Enter opens the top hit. ---
+    (function() {
+        var input = document.getElementById('simul-search');
+        var panel = document.getElementById('simul-search-results');
+        if (!input || !panel) return;
+        function sync() { panel.classList.toggle('hidden', !input.value.trim() || !panel.innerHTML.trim()); }
+        panel.addEventListener('htmx:afterSwap', sync);
+        // A hit on the current page doesn't reload, so close the panel by hand.
+        panel.addEventListener('click', function(e) { if (e.target.closest('a')) { panel.classList.add('hidden'); input.blur(); } });
+        input.addEventListener('input', function() { if (!input.value.trim()) { panel.innerHTML = ''; sync(); } });
+        input.addEventListener('focus', sync);
+        input.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') { panel.classList.add('hidden'); input.blur(); }
+            if (e.key === 'Enter') {
+                var first = panel.querySelector('a.search-result-item');
+                if (first) { e.preventDefault(); window.location = first.href; }
+            }
+        });
+        document.addEventListener('mousedown', function(e) {
+            if (!panel.contains(e.target) && e.target !== input) panel.classList.add('hidden');
+        });
+    })();
 
     // --- Notes: mirror ARIMA. has-note triangle + hover tooltip; right-click to edit. ---
     var _csrf = document.querySelector('meta[name=csrf-token]').getAttribute('content');

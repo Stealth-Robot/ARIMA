@@ -1,0 +1,21 @@
+{% set cat_labels = {'tv': 'TV', 'movie': 'Movie', 'uncategorized': 'Uncategorized'} %}
+{% if not shows %}
+<div class="py-2.5 px-3.5 text-secondary-text text-sm-">No results for "{{ query }}"</div>
+{% else %}
+{% for s in shows %}
+<a href="{{ url_for('simul.index', bucket=s.bucket, year=s.year) }}#show-{{ s.id }}"
+   class="search-result-item block py-1.5 px-3.5 text-sm- no-underline text-primary-text cursor-pointer">
+  <span>{{ s.title }}</span>
+  <span class="text-secondary-text">({{ s.bucket|capitalize }}{% if s.year %} {{ s.year }}{% endif %} · {{ cat_labels.get(s.category, 'Uncategorized') }}{% if s.upcoming %} · Upcoming{% endif %})</span>
+  {% if named %}
+  <span class="flex flex-wrap gap-1 mt-0.5">
+    {% for u in named %}
+    {% set st = statuses.get(s.id, {}).get(u.id) %}
+    <span class="text-2xs rounded px-1" style="{% if st %}background-color:{{ st.status_type.color_hex }};color:#fff;{% else %}color:var(--text-secondary);border:1px solid var(--border);{% endif %}">{{ u.username }}: {{ st.status_type.label if st else '—' }}</span>
+    {% endfor %}
+  </span>
+  {% endif %}
+</a>
+{% endfor %}
+{% if more %}<div class="py-1.5 px-3.5 text-2xs text-secondary-text">Showing the first {{ shows|length }}; add words to narrow it down.</div>{% endif %}
+{% endif %}
