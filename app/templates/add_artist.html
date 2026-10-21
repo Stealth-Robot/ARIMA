@@ -40,6 +40,11 @@
                 <button type="button" id="spotify-artist-import-btn" onclick="importArtistFromSpotify()" class="px-4 py-1 rounded text-sm text-primary-text" style="background:var(--button-secondary);">Import</button>
             </div>
             <p class="text-xs mt-1 text-secondary-text">Imports artist name and full discography. You still need to set gender, country, and genres.</p>
+            <div class="flex gap-2 mt-3">
+                <input type="text" id="spotify-album-url" placeholder="https://open.spotify.com/album/..." class="flex-1 px-3 py-1 border rounded text-sm" style="border-color:var(--border);" onkeydown="if (event.key === 'Enter') { event.preventDefault(); importSingleAlbumFromSpotify(); }">
+                <button type="button" id="spotify-album-import-btn" onclick="importSingleAlbumFromSpotify()" class="px-4 py-1 rounded text-sm text-primary-text" style="background:var(--button-secondary);">Import Album</button>
+            </div>
+            <p class="text-xs mt-1 text-secondary-text">Adds a single album to the discography below, keeping any albums already listed.</p>
         </div>
 
         <div class="flex flex-col lg:flex-row gap-6">
@@ -1077,6 +1082,61 @@ function showSpotifyError(msg) {
     document.getElementById('spotify-progress-ok').style.display = 'inline-block';
 }
 
+function appendSpotifyAlbum(albumData) {
+    albumCount++;
+    var num = albumCount;
+    var container = document.getElementById('albums-container');
+    var div = document.createElement('div');
+    div.className = 'mb-6 p-4 border rounded';
+    div.style.borderColor = 'var(--border)';
+    div.id = 'album-' + num;
+    div.innerHTML =
+        '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">' +
+            '<span style="font-weight:600;">Album ' + num + '</span>' +
+            '<button type="button" onclick="removeAlbum(' + num + ')" style="font-size:0.875rem; color:var(--delete-button); background:none; border:none; cursor:pointer; text-decoration:underline;">Remove</button>' +
+        '</div>' +
+        '<div style="display:flex; gap:0.75rem; margin-bottom:0.75rem;">' +
+            '<div style="flex:1;">' +
+                '<label style="display:block; font-size:0.875rem; margin-bottom:0.25rem;">Album Name <span style="color:var(--delete-button);">*</span></label>' +
+                '<input type="text" data-album="' + num + '" data-field="name" value="' + (albumData.name || '').replace(/"/g, '&quot;') + '" class="album-field" style="width:100%; padding:0.5rem 0.75rem; border:0.0625rem solid var(--border); border-radius:0.25rem;">' +
+            '</div>' +
+            '<div style="width:10rem;">' +
+                '<label style="display:block; font-size:0.875rem; margin-bottom:0.25rem;">Release Date <span style="color:var(--delete-button);">*</span></label>' +
+                '<input type="text" data-date-format data-album="' + num + '" data-field="release_date" value="' + (albumData.release_date || '') + '" placeholder="yyyy-mm-dd" maxlength="10" class="album-field" style="width:100%; padding:0.5rem 0.75rem; border:0.0625rem solid var(--border); border-radius:0.25rem; font-family:monospace;">' +
+            '</div>' +
+            '<div style="width:8rem;">' +
+                '<label style="display:block; font-size:0.875rem; margin-bottom:0.25rem;">Type</label>' +
+                '<select data-album="' + num + '" data-field="album_type_id" class="album-field" style="width:100%; padding:0.5rem 0.75rem; border:0.0625rem solid var(--border); border-radius:0.25rem;">' +
+                    albumTypeOptions() +
+                '</select>' +
+            '</div>' +
+        '</div>' +
+        '<div style="margin-bottom:0.75rem;">' +
+            '<label style="display:block; font-size:0.875rem; margin-bottom:0.25rem;">Genres <span style="color:var(--delete-button);">*</span></label>' +
+            '<div style="display:flex; gap:0.5rem; flex-wrap:wrap;">' + genreCheckboxes(num) + '</div>' +
+        '</div>' +
+        '<div style="margin-bottom:0.75rem;">' +
+            '<label style="display:block; font-size:0.875rem; margin-bottom:0.25rem;">Songs <span style="color:var(--delete-button);">*</span></label>' +
+            '<div id="songs-' + num + '" style="display:flex; flex-direction:column; gap:0.5rem;"></div>' +
+            '<button type="button" onclick="addSong(' + num + ')" style="margin-top:0.5rem; font-size:0.875rem; color:var(--link); background:none; border:none; cursor:pointer; text-decoration:underline;">+ Add Song</button>' +
+        '</div>';
+    container.appendChild(div);
+    if (albumData.spotify_url) div.dataset.spotifyUrl = albumData.spotify_url;
+    if (typeof applyDateFormat === 'function') div.querySelectorAll('[data-date-format]').forEach(applyDateFormat);
+    var sel = div.querySelector('[data-album="' + num + '"][data-field="album_type_id"]');
+    if (sel) sel.value = String(albumData.album_type_id);
+    albumData.tracks.forEach(function (track) {
+        addSong(num);
+        var sNum = songCounters[num];
+        var songDiv = document.getElementById('song-' + num + '-' + sNum);
+        if (songDiv) {
+            var nameInput = songDiv.querySelector('[data-field="name"]');
+            if (nameInput) nameInput.value = track.name;
+            if (track.spotify_url) songDiv.dataset.spotifyUrl = track.spotify_url;
+        }
+    });
+}
+
 function populateArtistFromSpotify(data) {
     var nameEl = document.getElementById('artist_name');
     if (nameEl) {
@@ -1088,60 +1148,7 @@ function populateArtistFromSpotify(data) {
     document.getElementById('albums-container').innerHTML = '';
     albumCount = 0;
     songCounters = {};
-    data.albums.forEach(function (albumData) {
-        albumCount++;
-        var num = albumCount;
-        var container = document.getElementById('albums-container');
-        var div = document.createElement('div');
-        div.className = 'mb-6 p-4 border rounded';
-        div.style.borderColor = 'var(--border)';
-        div.id = 'album-' + num;
-        div.innerHTML =
-            '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">' +
-                '<span style="font-weight:600;">Album ' + num + '</span>' +
-                '<button type="button" onclick="removeAlbum(' + num + ')" style="font-size:0.875rem; color:var(--delete-button); background:none; border:none; cursor:pointer; text-decoration:underline;">Remove</button>' +
-            '</div>' +
-            '<div style="display:flex; gap:0.75rem; margin-bottom:0.75rem;">' +
-                '<div style="flex:1;">' +
-                    '<label style="display:block; font-size:0.875rem; margin-bottom:0.25rem;">Album Name <span style="color:var(--delete-button);">*</span></label>' +
-                    '<input type="text" data-album="' + num + '" data-field="name" value="' + (albumData.name || '').replace(/"/g, '&quot;') + '" class="album-field" style="width:100%; padding:0.5rem 0.75rem; border:0.0625rem solid var(--border); border-radius:0.25rem;">' +
-                '</div>' +
-                '<div style="width:10rem;">' +
-                    '<label style="display:block; font-size:0.875rem; margin-bottom:0.25rem;">Release Date <span style="color:var(--delete-button);">*</span></label>' +
-                    '<input type="text" data-date-format data-album="' + num + '" data-field="release_date" value="' + (albumData.release_date || '') + '" placeholder="yyyy-mm-dd" maxlength="10" class="album-field" style="width:100%; padding:0.5rem 0.75rem; border:0.0625rem solid var(--border); border-radius:0.25rem; font-family:monospace;">' +
-                '</div>' +
-                '<div style="width:8rem;">' +
-                    '<label style="display:block; font-size:0.875rem; margin-bottom:0.25rem;">Type</label>' +
-                    '<select data-album="' + num + '" data-field="album_type_id" class="album-field" style="width:100%; padding:0.5rem 0.75rem; border:0.0625rem solid var(--border); border-radius:0.25rem;">' +
-                        albumTypeOptions() +
-                    '</select>' +
-                '</div>' +
-            '</div>' +
-            '<div style="margin-bottom:0.75rem;">' +
-                '<label style="display:block; font-size:0.875rem; margin-bottom:0.25rem;">Genres <span style="color:var(--delete-button);">*</span></label>' +
-                '<div style="display:flex; gap:0.5rem; flex-wrap:wrap;">' + genreCheckboxes(num) + '</div>' +
-            '</div>' +
-            '<div style="margin-bottom:0.75rem;">' +
-                '<label style="display:block; font-size:0.875rem; margin-bottom:0.25rem;">Songs <span style="color:var(--delete-button);">*</span></label>' +
-                '<div id="songs-' + num + '" style="display:flex; flex-direction:column; gap:0.5rem;"></div>' +
-                '<button type="button" onclick="addSong(' + num + ')" style="margin-top:0.5rem; font-size:0.875rem; color:var(--link); background:none; border:none; cursor:pointer; text-decoration:underline;">+ Add Song</button>' +
-            '</div>';
-        container.appendChild(div);
-        if (albumData.spotify_url) div.dataset.spotifyUrl = albumData.spotify_url;
-        if (typeof applyDateFormat === 'function') div.querySelectorAll('[data-date-format]').forEach(applyDateFormat);
-        var sel = div.querySelector('[data-album="' + num + '"][data-field="album_type_id"]');
-        if (sel) sel.value = String(albumData.album_type_id);
-        albumData.tracks.forEach(function (track) {
-            addSong(num);
-            var sNum = songCounters[num];
-            var songDiv = document.getElementById('song-' + num + '-' + sNum);
-            if (songDiv) {
-                var nameInput = songDiv.querySelector('[data-field="name"]');
-                if (nameInput) nameInput.value = track.name;
-                if (track.spotify_url) songDiv.dataset.spotifyUrl = track.spotify_url;
-            }
-        });
-    });
+    data.albums.forEach(appendSpotifyAlbum);
     validateForm();
     formDirty = true;
     saveDraft();
@@ -1169,6 +1176,38 @@ function importArtistFromSpotify() {
             showSpotifyError(e.message || 'Failed to start import.');
             btn.disabled = false;
             btn.textContent = 'Import';
+        });
+}
+
+function importSingleAlbumFromSpotify() {
+    var urlInput = document.getElementById('spotify-album-url');
+    var btn = document.getElementById('spotify-album-import-btn');
+    if (!urlInput || !urlInput.value.trim()) return;
+    btn.disabled = true;
+    btn.textContent = 'Importing...';
+    fetch('/edit/spotify-album?url=' + encodeURIComponent(urlInput.value.trim()), {headers: {'X-Edit-Source': 'editor'}})
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            if (data.error) { throw new Error(data.error); }
+            // Drop the untouched placeholder album so it doesn't block submit.
+            document.querySelectorAll('#albums-container > [id^="album-"]').forEach(function (albumDiv) {
+                if (albumDiv.dataset.existingAlbumId) return;
+                var filled = Array.prototype.some.call(albumDiv.querySelectorAll('input[type="text"][data-field], textarea[data-field]'), function (el) { return el.value.trim(); });
+                if (!filled) albumDiv.remove();
+            });
+            appendSpotifyAlbum(data);
+            urlInput.value = '';
+            validateForm();
+            formDirty = true;
+            saveDraft();
+        })
+        .catch(function (e) {
+            showSpotifyProgress();
+            showSpotifyError(e.message || 'Album import failed.');
+        })
+        .finally(function () {
+            btn.disabled = false;
+            btn.textContent = 'Import Album';
         });
 }
 
