@@ -535,6 +535,34 @@ function showBriefToast(message, duration, bg, fg) {
 // Alias used throughout edit popovers
 var showToast = showBriefToast;
 
+/* Shared misc-artist creation for every "add misc artist" UI; without a countryId it asks for one, since the server requires it. */
+var _miscArtistCountries = null;
+function createMiscArtist(name, countryId, onCreated) {
+    name = (name || '').trim();
+    if (!name) return;
+    if (countryId === null || countryId === undefined || isNaN(countryId)) {
+        var pick = function(countries) {
+            showMobilePicker({ title: 'Country for "' + name + '"', mode: 'select',
+                options: countries.map(function(c) { return { id: c.id, label: c.name }; }),
+                onSelect: function(c) { createMiscArtist(name, c.id, onCreated); } });
+        };
+        if (_miscArtistCountries) { pick(_miscArtistCountries); return; }
+        fetch('/lookups/countries', { headers: { 'Accept': 'application/json' } })
+            .then(function(r) { return r.ok ? r.json() : []; })
+            .then(function(rows) { _miscArtistCountries = rows; pick(rows); })
+            .catch(function() { showToast('Could not load countries'); });
+        return;
+    }
+    fetch('/misc/add-misc-artist', {
+        method: 'POST',
+        headers: _csrfHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ name: name, country_id: countryId }),
+    }).then(function(r) {
+        if (!r.ok) throw new Error('failed');
+        return r.json();
+    }).then(onCreated).catch(function() { showToast('Could not create misc artist'); });
+}
+
 /* Generic confirm modal — non-destructive confirmations with a callback */
 var _genericConfirmCallback = null;
 

@@ -954,7 +954,7 @@ def dismiss_collab():
 @role_required(EDITOR_OR_ADMIN)
 def link_collab_artist():
     """Link an extracted collab name to a song as a featured artist — as an existing
-    misc artist, an existing real artist, or a newly created misc artist."""
+    misc artist or an existing real artist (new misc artists are created first)."""
     from app.services.audit import log_change
     data = request.get_json(silent=True) or {}
     song_id = data.get('song_id')
@@ -979,18 +979,6 @@ def link_collab_artist():
         if db.session.get(ArtistSong, (artist.id, song.id)) is None:
             db.session.add(ArtistSong(artist_id=artist.id, song_id=song.id, artist_is_main=False))
         linked_name, kind = artist.name, 'artist'
-    elif link_type == 'misc_new':
-        name = (data.get('name') or '').strip()
-        country_id = data.get('country_id')
-        if not name or country_id is None:
-            return jsonify({'error': 'Name and country are required'}), 400
-        if db.session.get(Country, int(country_id)) is None:
-            return jsonify({'error': 'Invalid country'}), 400
-        ma = MiscArtist(name=name, country_id=int(country_id))
-        db.session.add(ma)
-        db.session.flush()
-        db.session.add(SongMiscArtist(song_id=song.id, misc_artist_id=ma.id, artist_is_main=False))
-        linked_name, kind = ma.name, 'misc'
     else:
         abort(400)
 

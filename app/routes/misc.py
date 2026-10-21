@@ -568,7 +568,7 @@ def add_misc_artist():
     data = request.get_json(silent=True) or {}
     name = (data.get('name') or '').strip()
     country_id = data.get('country_id')
-    if not name or country_id is None:
+    if not name or country_id is None or db.session.get(Country, int(country_id)) is None:
         abort(400)
     ma = MiscArtist(name=name, country_id=int(country_id))
     db.session.add(ma)

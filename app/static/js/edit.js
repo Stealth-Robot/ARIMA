@@ -1908,11 +1908,7 @@ function showSongArtists(event, songId, span) {
         },
         onCreate: function(name, done) {
             var countryId = (typeof _currentArtistCountryId !== 'undefined') ? _currentArtistCountryId : null;
-            fetch('/misc/add-misc-artist', {
-                method: 'POST',
-                headers: _csrfHeaders({'Content-Type': 'application/json'}),
-                body: JSON.stringify({ name: name, country_id: countryId }),
-            }).then(function(r) { return r.json(); }).then(function(d) {
+            createMiscArtist(name, countryId, function(d) {
                 miscArtists.push({ misc_artist_id: d.id, name: d.name, is_main: false });
                 _saveMiscArtists();
                 renderMiscList();
@@ -2251,14 +2247,7 @@ function _initNewSongMiscSearch(songNum) {
         countrySel.appendChild(opt);
     });
     newBtn.addEventListener('click', function() {
-        var n = input.value.trim();
-        if (!n) return;
-        var cid = parseInt(countrySel.value);
-        fetch('/misc/add-misc-artist', {
-            method: 'POST',
-            headers: _csrfHeaders({'Content-Type': 'application/json'}),
-            body: JSON.stringify({name: n, country_id: cid}),
-        }).then(function(r) { return r.json(); }).then(function(d) {
+        createMiscArtist(input.value, parseInt(countrySel.value), function(d) {
             _addNewSongMiscArtist(songNum, d.id, d.name);
             input.value = '';
             resultsDiv.style.display = 'none';

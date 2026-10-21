@@ -484,7 +484,7 @@ function showMobilePicker(opts) {
                     .then(function(data) {
                         var items = opts.mapItems ? opts.mapItems(data) : data;
                         results.innerHTML = '';
-                        if (!items.length) {
+                        if (!items.length && !opts.onCreate) {
                             results.innerHTML = '<div style="font-size:0.8125rem;color:var(--text-secondary,#6B7280);padding:0.5rem 0;">No matches.</div>';
                             return;
                         }
@@ -493,6 +493,13 @@ function showMobilePicker(opts) {
                             row.onclick = function() { close(); opts.onSelect(it); };
                             results.appendChild(row);
                         });
+                        if (opts.onCreate) {
+                            var createRow = _rowBtn('+ Create "' + q + '"');
+                            createRow.style.color = 'var(--link,#2563EB)';
+                            createRow.style.fontWeight = '600';
+                            createRow.onclick = function() { close(); opts.onCreate(q); };
+                            results.appendChild(createRow);
+                        }
                     });
             }, 250);
         });

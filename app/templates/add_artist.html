@@ -415,10 +415,7 @@ function _attachSongMiscSearch(input, resultsDiv, albumNum, songNum) {
         onCreate: function(name, done) {
             var countrySelect = document.querySelector('[name="country_id"]');
             var cid = countrySelect && countrySelect.value ? parseInt(countrySelect.value) : null;
-            fetch('/misc/add-misc-artist', {
-                method: 'POST', headers: _csrfHeaders({'Content-Type': 'application/json'}),
-                body: JSON.stringify({name: name, country_id: cid}),
-            }).then(function(r) { return r.json(); }).then(function(d) {
+            createMiscArtist(name, cid, function(d) {
                 _addSongMiscArtist(albumNum, songNum, d.id, d.name);
                 done();
             });

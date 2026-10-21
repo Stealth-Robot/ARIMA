@@ -328,7 +328,9 @@ function resolveCollabName(event, songId, chip) {
     createBtn.onclick = function() {
         var nm = searchInp.value.trim();
         if (!nm) { showToast('Enter a name'); return; }
-        _doLinkCollab(songId, chip, {type: 'misc_new', name: nm, country_id: parseInt(countrySel.value)});
+        createMiscArtist(nm, parseInt(countrySel.value), function(d) {
+            _doLinkCollab(songId, chip, {type: 'misc_existing', misc_artist_id: d.id});
+        });
     };
     pop.appendChild(createBtn);
 

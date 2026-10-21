@@ -1047,9 +1047,12 @@
                 });
             });
             tokenField('Misc artists', [], 'Add featured misc artist to all', function() {
-                searchPicker('Add which misc artist?', 'Search misc artists…', function(q) { return '/misc/search-artists?q=' + encodeURIComponent(q); },
-                    function(d) { return d.map(function(m) { return { id: m.id, label: m.name }; }); },
-                    function(m) { addMiscFeat({ id: m.id, is_main: false }, function(mi) { return mi.some(function(x) { return x.id === m.id; }); }); });
+                var addMisc = function(m) { addMiscFeat({ id: m.id, is_main: false }, function(mi) { return mi.some(function(x) { return x.id === m.id; }); }); };
+                showMobilePicker({ title: 'Add which misc artist?', mode: 'search', placeholder: 'Search misc artists…',
+                    searchUrl: function(q) { return '/misc/search-artists?q=' + encodeURIComponent(q); },
+                    mapItems: function(d) { return d.map(function(m) { return { id: m.id, label: m.name }; }); },
+                    onSelect: addMisc,
+                    onCreate: function(name) { createMiscArtist(name, null, addMisc); } });
             });
         }
 

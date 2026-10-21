@@ -1174,14 +1174,10 @@ function _showAddMiscSong() {
     var maCreateRow = document.createElement('div');
     maCreateRow.style.cssText = 'display:flex;gap:0.25rem;margin-top:0.25rem;align-items:center;';
     var maCreateBtn = _miscBtn('+ New', 'var(--edit-on-button,#16a34a)', function() {
-        var n = maInp.value.trim();
-        if (!n) return;
-        var cid = parseInt(maCountrySel.value);
-        fetch('/misc/add-misc-artist', {method:'POST', headers:_csrfJson(), body:JSON.stringify({name:n, country_id:cid})})
-            .then(function(r){return r.json();}).then(function(d) {
-                miscArtists.push({id:d.id, name:d.name, country_id:d.country_id, is_main:true});
-                maInp.value = ''; renderMAs();
-            });
+        createMiscArtist(maInp.value, parseInt(maCountrySel.value), function(d) {
+            miscArtists.push({id:d.id, name:d.name, country_id:d.country_id, is_main:true});
+            maInp.value = ''; renderMAs();
+        });
     });
     maCreateBtn.style.fontSize = '0.6875rem'; maCreateBtn.style.padding = '0.1875rem 0.5rem';
     var maCountrySel = _miscSelect(_allCountries);
@@ -1406,13 +1402,10 @@ function _showSpotifyImport(albumUrl) {
     var maCreateRow = document.createElement('div');
     maCreateRow.style.cssText = 'display:flex;gap:0.25rem;margin-top:0.25rem;align-items:center;';
     var maCreateBtn = _miscBtn('+ New', 'var(--edit-on-button,#16a34a)', function() {
-        var n = maInp.value.trim(); if (!n) return;
-        var cid = parseInt(maCountrySel.value);
-        fetch('/misc/add-misc-artist', {method:'POST', headers:_csrfJson(), body:JSON.stringify({name:n, country_id:cid})})
-            .then(function(r){return r.json();}).then(function(d) {
-                miscArtists.push({id:d.id, name:d.name, country_id:d.country_id, is_main:true});
-                maInp.value = ''; renderMAs();
-            });
+        createMiscArtist(maInp.value, parseInt(maCountrySel.value), function(d) {
+            miscArtists.push({id:d.id, name:d.name, country_id:d.country_id, is_main:true});
+            maInp.value = ''; renderMAs();
+        });
     });
     maCreateBtn.style.fontSize = '0.6875rem'; maCreateBtn.style.padding = '0.1875rem 0.5rem';
     var maCountrySel = _miscSelect(_allCountries);
@@ -1512,12 +1505,10 @@ function _showMiscArtistSelector(songId) {
         var maCreateRow = document.createElement('div');
         maCreateRow.style.cssText = 'display:flex;gap:0.25rem;margin-top:0.25rem;align-items:center;';
         var maCreateBtn = _miscBtn('+ New', 'var(--edit-on-button,#16a34a)', function() {
-            var n = maInp.value.trim(); if (!n) return;
-            fetch('/misc/add-misc-artist', {method:'POST', headers:_csrfJson(), body:JSON.stringify({name:n,country_id:parseInt(maCSel.value)})})
-                .then(function(r){return r.json();}).then(function(d) {
-                    miscArtists.push({id:d.id,name:d.name,country_id:d.country_id,is_main:true});
-                    maInp.value=''; renderMAs();
-                });
+            createMiscArtist(maInp.value, parseInt(maCSel.value), function(d) {
+                miscArtists.push({id:d.id,name:d.name,country_id:d.country_id,is_main:true});
+                maInp.value=''; renderMAs();
+            });
         });
         maCreateBtn.style.fontSize = '0.6875rem'; maCreateBtn.style.padding = '0.1875rem 0.5rem';
         var maCSel = _miscSelect(_allCountries);

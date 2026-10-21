@@ -723,6 +723,12 @@ function showCreateSongSheet(pfx) {
                 if (miscArtists.some(function(a) { return a.id === item.id; })) return;
                 miscArtists.push({ id: item.id, name: item.name, is_main: false });
                 renderArtists();
+            },
+            onCreate: function(name) {
+                createMiscArtist(name, null, function(d) {
+                    miscArtists.push({ id: d.id, name: d.name, is_main: false });
+                    renderArtists();
+                });
             } });
     };
     body.appendChild(addMiscBtn);
