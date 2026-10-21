@@ -1661,6 +1661,13 @@ var _tooltipSelecting = false;
         }, pollDelay());
     })();
     document.addEventListener('visibilitychange', poll);
+    // Paint the server-rendered snapshot now so avatars don't wait on the first poll.
+    var initialPresence = strip && strip.getAttribute('data-presence');
+    if (initialPresence) {
+        presence = JSON.parse(initialPresence);
+        presenceVersion = presence.v;
+        renderPresence();
+    }
     poll();
 
     // Song of the Day rolls over at midnight EST with no edit event, so refresh it on a timer.

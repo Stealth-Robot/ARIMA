@@ -91,7 +91,7 @@
                       style="border: 0.0625rem solid var(--border); background: var(--bg-secondary);">
                     <span class="inline-flex items-center gap-2 text-sm">
                         <span>👑</span>
-                        <img src="{{ misc_owner.profile_image or url_for('static', filename='img/default_image.png') }}"
+                        <img src="{{ avatar_url(misc_owner) }}"
                              referrerpolicy="no-referrer"
                              onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/default_image.png') }}'"
                              class="rounded-full object-cover" style="width:2rem;height:2rem;">
@@ -108,7 +108,7 @@
                       style="border: 0.0625rem solid var(--border); background: var(--bg-secondary);">
                     <span class="inline-flex items-center gap-2 text-sm">
                         <span>🎧</span>
-                        <img src="{{ arima_user.profile_image or url_for('static', filename='img/default_image.png') }}"
+                        <img src="{{ avatar_url(arima_user) }}"
                              referrerpolicy="no-referrer"
                              onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/default_image.png') }}'"
                              class="rounded-full object-cover" style="width:2rem;height:2rem;">
@@ -163,7 +163,7 @@
                       style="border: 0.0625rem solid var(--border); background: var(--bg-secondary);">
                     <span class="inline-flex items-center gap-2 text-sm">
                         <span>👑</span>
-                        <img src="{{ misc_owner.profile_image or url_for('static', filename='img/default_image.png') }}"
+                        <img src="{{ avatar_url(misc_owner) }}"
                              referrerpolicy="no-referrer"
                              onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/default_image.png') }}'"
                              class="rounded-full object-cover" style="width:2rem;height:2rem;">
@@ -180,7 +180,7 @@
                       style="border: 0.0625rem solid var(--border); background: var(--bg-secondary);">
                     <span class="inline-flex items-center gap-2 text-sm">
                         <span>🎧</span>
-                        <img src="{{ arima_user.profile_image or url_for('static', filename='img/default_image.png') }}"
+                        <img src="{{ avatar_url(arima_user) }}"
                              referrerpolicy="no-referrer"
                              onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/default_image.png') }}'"
                              class="rounded-full object-cover" style="width:2rem;height:2rem;">

@@ -39,7 +39,7 @@
                 </td>
                 <td class="px-3 py-2 font-medium">
                     <div class="flex items-center gap-2">
-                        <img src="{{ u.profile_image or url_for('static', filename='img/default_image.png') }}"
+                        <img src="{{ avatar_url(u) }}"
                              alt="" referrerpolicy="no-referrer"
                              onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/default_image.png') }}'"
                              class="w-8 h-8 rounded-full object-cover flex-shrink-0">

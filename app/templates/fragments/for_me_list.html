@@ -58,7 +58,7 @@
             <td class="px-3 py-2 border border-grid-line">
                 <div class="flex items-center gap-1.5 whitespace-nowrap">
                     {% if change.proposed_by %}
-                    <img src="{{ change.proposed_by.profile_image or url_for('static', filename='img/default_image.png') }}"
+                    <img src="{{ avatar_url(change.proposed_by) }}"
                          alt="" referrerpolicy="no-referrer"
                          onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/default_image.png') }}'"
                          class="w-6 h-6 rounded-full object-cover">
@@ -81,7 +81,7 @@
             <td class="px-3 py-2 text-xs border border-grid-line">
                 {% if change.resolved_by %}
                 <div class="flex items-center gap-1.5 whitespace-nowrap">
-                    <img src="{{ change.resolved_by.profile_image or url_for('static', filename='img/default_image.png') }}"
+                    <img src="{{ avatar_url(change.resolved_by) }}"
                          alt="" referrerpolicy="no-referrer"
                          onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/default_image.png') }}'"
                          class="w-6 h-6 rounded-full object-cover">

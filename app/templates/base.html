@@ -225,7 +225,7 @@
                  onmouseleave="_hideNavDd(this)"
                  onclick="_toggleNavDd(this)">
                 <a href="{{ url_for('profile.profile') }}" class="nav-link flex items-center gap-1 {% if request.endpoint == 'profile.profile' %}border-b-3 border-navbar-active{% endif %}">
-                    <img src="{{ current_user.profile_image or url_for('static', filename='img/default_image.png') }}" alt=""
+                    <img src="{{ avatar_url(current_user) }}" alt=""
                          referrerpolicy="no-referrer"
                          onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/default_image.png') }}'"
                          style="width: 1.375rem; height: 1.375rem;" class="rounded-full object-cover flex-shrink-0">
@@ -333,7 +333,7 @@
 
     {% if current_user.is_authenticated %}
     <div class="h-7"></div>
-    <div id="presence-strip" data-me="{{ current_user.id }}" data-seq="{{ event_seq }}" aria-label="Who's online"
+    <div id="presence-strip" data-me="{{ current_user.id }}" data-seq="{{ event_seq }}" data-presence='{{ presence_payload() | tojson }}' aria-label="Who's online"
          class="fixed left-0 right-0 bottom-0 z-20 h-7 flex items-center gap-2 px-3 bg-navbar-bg text-navbar-text text-xs whitespace-nowrap overflow-x-auto border-t border-border"
          style="scrollbar-width: none;"></div>
     {% endif %}

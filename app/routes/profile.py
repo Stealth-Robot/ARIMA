@@ -1,7 +1,10 @@
-from flask import Blueprint, request, session, render_template, redirect, url_for, Response, jsonify
+import os
+
+from flask import Blueprint, request, session, render_template, redirect, url_for, Response, jsonify, send_file, current_app
 from flask_login import login_required, current_user
 
 from app.extensions import db
+from app.services import avatar_cache
 from app.models.theme import Theme
 from app.models.user import User, UserSettings, StatsPageUser
 
@@ -255,6 +258,33 @@ def update_settings():
     if request.headers.get('HX-Request'):
         return '', 200
     return redirect(url_for('profile.profile'))
+
+
+@profile_bp.app_template_global('avatar_url')
+def avatar_url(user):
+    """Same-origin URL for a user's profile image; `v` changes with the image so it can be cached forever."""
+    if not user:
+        return url_for('static', filename='img/default_image.png')
+    v = avatar_cache.url_key(user.profile_image)[:12] if user.profile_image else 'default'
+    return url_for('profile.avatar', user_id=user.id, v=v)
+
+
+@profile_bp.route('/avatar/<int:user_id>')
+def avatar(user_id):
+    user = db.session.get(User, user_id)
+    path = avatar_cache.cached_path(user.profile_image) if user and user.profile_image else None
+    if path:
+        resp = send_file(path, max_age=31536000)
+        resp.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
+        return resp
+    resp = send_file(os.path.join(current_app.static_folder, 'img', 'default_image.png'),
+                     max_age=31536000)
+    # A broken image link gets retried soon instead of being pinned to the default.
+    if user and user.profile_image:
+        resp.headers['Cache-Control'] = 'public, max-age=300'
+    else:
+        resp.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
+    return resp
 
 
 @profile_bp.route('/profile/image', methods=['POST'])

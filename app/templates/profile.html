@@ -12,7 +12,7 @@
     {% if not current_user.is_system_or_guest %}
     <div class="mb-6 p-4 border rounded border-border">
         <h2 class="font-semibold mb-3">Profile Image</h2>
-        <img src="{{ current_user.profile_image or url_for('static', filename='img/default_image.png') }}" alt="Profile"
+        <img src="{{ avatar_url(current_user) }}" alt="Profile"
              onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/default_image.png') }}'"
              class="w-24 h-24 rounded-full mb-3 object-cover">
         <div class="flex gap-2">
@@ -258,7 +258,7 @@
                 <button type="button" onclick="moveStatsUser({{ entry.user.id }}, 'down')"
                         class="text-xs px-1{% if loop.last %} opacity-30 pointer-events-none{% endif %}"
                         title="Move down">&darr;</button>
-                <img src="{{ entry.user.profile_image or url_for('static', filename='img/default_image.png') }}"
+                <img src="{{ avatar_url(entry.user) }}"
                      onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/default_image.png') }}'"
                      class="w-6 h-6 rounded-full object-cover">
                 <span class="text-sm{% if not entry.visible %} opacity-50{% endif %}">{{ entry.user.username }}</span>

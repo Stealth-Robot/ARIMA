@@ -82,7 +82,7 @@
             <span aria-label="Owner">👑</span>
             <span class="user-pill-content inline-flex items-center gap-1">
                 {% if artist.owner %}
-                <img src="{{ artist.owner.profile_image or url_for('static', filename='img/default_image.png') }}"
+                <img src="{{ avatar_url(artist.owner) }}"
                      referrerpolicy="no-referrer"
                      onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/default_image.png') }}'"
                      class="rounded-full object-cover" style="width:1.125rem;height:1.125rem;">
@@ -104,7 +104,7 @@
             <span aria-label="Maintainer">🔧</span>
             <span class="user-pill-content inline-flex items-center gap-1">
                 {% if artist.maintainer %}
-                <img src="{{ artist.maintainer.profile_image or url_for('static', filename='img/default_image.png') }}"
+                <img src="{{ avatar_url(artist.maintainer) }}"
                      referrerpolicy="no-referrer"
                      onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/default_image.png') }}'"
                      class="rounded-full object-cover" style="width:1.125rem;height:1.125rem;">
@@ -117,7 +117,7 @@
         <span title="Creator" class="inline-flex items-center gap-1 px-1">
             <span aria-label="Creator">✍️</span>
             <span class="inline-flex items-center gap-1">
-                <img src="{{ creator.profile_image or url_for('static', filename='img/default_image.png') }}"
+                <img src="{{ avatar_url(creator) }}"
                      referrerpolicy="no-referrer"
                      onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/default_image.png') }}'"
                      class="rounded-full object-cover" style="width:1.125rem;height:1.125rem;">
@@ -176,7 +176,7 @@
                         {% for role, icon, u in people %}
                         <span title="{{ role }}" class="inline-flex items-center gap-1">
                             <span aria-label="{{ role }}">{{ icon }}</span>
-                            <img src="{{ u.profile_image or url_for('static', filename='img/default_image.png') }}" referrerpolicy="no-referrer"
+                            <img src="{{ avatar_url(u) }}" referrerpolicy="no-referrer"
                                  onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/default_image.png') }}'"
                                  class="rounded-full object-cover" style="width:1.125rem;height:1.125rem;">
                             {{ u.username }}
@@ -211,7 +211,7 @@ var _allCountries = [{% for c in edit_countries %}{ id: {{ c.id }}, name: {{ c.c
 var _allGenders = [{% for g in edit_genders %}{ id: {{ g.id }}, name: {{ g.gender | tojson }} }{% if not loop.last %},{% endif %}{% endfor %}];
 var _allAlbumTypes = [{% for t in edit_album_types %}{ id: {{ t.id }}, name: {{ t.type | tojson }} }{% if not loop.last %},{% endif %}{% endfor %}];
 var _allArtists = [{% for a in all_artists %}{ id: {{ a.id }}, name: {{ a.name | tojson }}, isSoloist: {{ 'true' if a.id in all_soloist_parents else 'false' }}, soloistParentIds: {{ all_soloist_parents.get(a.id, []) | tojson }} }{% if not loop.last %},{% endif %}{% endfor %}];
-var _assignableUsers = [{% for u in assignable_users %}{ id: {{ u.id }}, username: {{ u.username | tojson }}, profileImage: {{ (u.profile_image or url_for('static', filename='img/default_image.png')) | tojson }} }{% if not loop.last %},{% endif %}{% endfor %}];
+var _assignableUsers = [{% for u in assignable_users %}{ id: {{ u.id }}, username: {{ u.username | tojson }}, profileImage: {{ avatar_url(u) | tojson }} }{% if not loop.last %},{% endif %}{% endfor %}];
 var _currentArtistId = {{ artist.id }};
 var _currentArtistCountryId = {{ artist.country_id }};
 var _pageArtistName = {{ artist.name | tojson }};

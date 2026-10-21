@@ -59,7 +59,7 @@
 // Users assignable as maintainer (raters+), for the inline picker in the
 // "Artists without a maintainer" view. Loaded at page level so the picker
 // (showArtistUserEdit) works even though view content is fetched via innerHTML.
-var _assignableUsers = [{% for u in assignable_users %}{ id: {{ u.id }}, username: {{ u.username | tojson }}, profileImage: {{ (u.profile_image or url_for('static', filename='img/default_image.png')) | tojson }} }{% if not loop.last %},{% endif %}{% endfor %}];
+var _assignableUsers = [{% for u in assignable_users %}{ id: {{ u.id }}, username: {{ u.username | tojson }}, profileImage: {{ avatar_url(u) | tojson }} }{% if not loop.last %},{% endif %}{% endfor %}];
 
 // Countries for the "new misc artist" option in the collab-candidate name resolver.
 var _allCountries = [{% for c in countries %}{ id: {{ c.id }}, name: {{ c.country | tojson }} }{% if not loop.last %},{% endif %}{% endfor %}];

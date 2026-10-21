@@ -5,6 +5,7 @@ from flask_login import current_user, login_required
 
 from app.models.music import Artist
 from app.models.user import User
+from app.routes.profile import avatar_url
 from app.services import presence
 from app.services.events import get_changes_since, get_current_seq
 
@@ -19,7 +20,7 @@ def _record_event_seq():
 
 @events_bp.app_context_processor
 def _inject_event_seq():
-    return {'event_seq': g.get('event_seq', 0)}
+    return {'event_seq': g.get('event_seq', 0), 'presence_payload': _presence_payload}
 
 GENDER_CSS = {0: '--gender-female', 1: '--gender-male', 2: '--gender-mixed', 3: '--gender-anime'}
 PRESENCE_COLORS = ['#E11D48', '#7C3AED', '#0891B2', '#059669', '#D97706', '#2563EB',
@@ -53,7 +54,7 @@ def _presence_payload():
                 loc = {'key': 'misc', 'artist_id': None, 'name': 'Misc', 'css': '--gender-mixed'}
             elif st == 'page':
                 st, cell = 'online', None
-        users.append({'id': u.id, 'name': u.username, 'img': u.profile_image or default_img,
+        users.append({'id': u.id, 'name': u.username, 'img': avatar_url(u),
                       'default_img': default_img, 'color': PRESENCE_COLORS[i % len(PRESENCE_COLORS)],
                       'state': st, 'loc': loc, 'cell': cell, 'mobile': mobile})
     payload = {'v': version, 'users': users}
