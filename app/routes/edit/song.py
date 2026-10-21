@@ -1054,6 +1054,42 @@ def duplicate_override(song_id):
     return '', 204
 
 
+def single_song_album_ids(album_ids):
+    """Return the subset of album_ids that hold exactly one song."""
+    if not album_ids:
+        return []
+    return [r[0] for r in db.session.query(AlbumSong.album_id)
+            .filter(AlbumSong.album_id.in_(album_ids))
+            .group_by(AlbumSong.album_id)
+            .having(func.count(AlbumSong.song_id) == 1).all()]
+
+
+def current_genre_ids(table, fk_col, owner_id):
+    return sorted(r.genre_id for r in db.session.execute(table.select().where(fk_col == owner_id)).fetchall())
+
+
+def replace_genres(table, fk_col, owner_id, genre_ids):
+    db.session.execute(table.delete().where(fk_col == owner_id))
+    for gid in genre_ids:
+        db.session.execute(table.insert().values(**{fk_col.name: owner_id, 'genre_id': gid}))
+
+
+def set_song_genres(song, genre_ids, names, now):
+    """Set a song's genres and mirror them onto every single-song album holding it."""
+    label = ", ".join(names) or "none"
+    if genre_ids != current_genre_ids(song_genres, song_genres.c.song_id, song.id):
+        replace_genres(song_genres, song_genres.c.song_id, song.id, genre_ids)
+        song.last_updated = now
+        log_change(current_user, f'Set genres of "{song.name}" song to {label}', song=song)
+    containing = [r[0] for r in db.session.query(AlbumSong.album_id).filter(AlbumSong.song_id == song.id).all()]
+    for album in Album.query.filter(Album.id.in_(single_song_album_ids(containing))).all():
+        if genre_ids == current_genre_ids(album_genres, album_genres.c.album_id, album.id):
+            continue
+        replace_genres(album_genres, album_genres.c.album_id, album.id, genre_ids)
+        album.last_updated = now
+        log_change(current_user, f'Set genres of "{album.name}" album to {label}', album=album)
+
+
 @edit_bp.route('/song/<int:song_id>/genres', methods=['POST'])
 @login_required
 @role_required(EDITOR_OR_ADMIN)
@@ -1065,20 +1101,11 @@ def song_genres_edit(song_id):
         abort(404)
     from app.models.lookups import Genre
     genre_ids = _parse_id_list(request.form.get('genre_ids', '').strip())
-    current_ids = sorted([r[1] for r in db.session.execute(
-        song_genres.select().where(song_genres.c.song_id == song_id)
-    ).fetchall()])
     genres = Genre.query.filter(Genre.id.in_(genre_ids)).all() if genre_ids else []
     if len(genres) != len(genre_ids):
         abort(400)
     names = [g.genre for g in genres]
-    if genre_ids == current_ids:
-        return json.dumps(names), 200, {'Content-Type': 'application/json'}
-    db.session.execute(song_genres.delete().where(song_genres.c.song_id == song_id))
-    for gid in genre_ids:
-        db.session.execute(song_genres.insert().values(song_id=song_id, genre_id=gid))
-    song.last_updated = datetime.now(timezone.utc).isoformat()
-    log_change(current_user, f'Set genres of "{song.name}" song to {", ".join(names) or "none"}', song=song)
+    set_song_genres(song, genre_ids, names, datetime.now(timezone.utc).isoformat())
     db.session.commit()
     return json.dumps(names), 200, {'Content-Type': 'application/json'}
 

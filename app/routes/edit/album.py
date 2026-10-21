@@ -17,7 +17,7 @@ from app.services.proxy_change import close_orphaned_proxy_changes
 from app.decorators import role_required, EDITOR_OR_ADMIN
 
 from app.routes.edit import edit_bp, _require_edit_mode, _get_filters, _verify_password, _parse_id_list
-from app.routes.edit.song import parse_theme
+from app.routes.edit.song import parse_theme, single_song_album_ids, replace_genres, current_genre_ids, set_song_genres
 
 
 @edit_bp.route('/album/<int:album_id>/name', methods=['POST'])
@@ -166,21 +166,19 @@ def album_genres_edit(album_id):
     if album is None:
         abort(404)
     genre_ids = _parse_id_list(request.form.get('genre_ids', '').strip())
-    current_ids = sorted([r[1] for r in db.session.execute(
-        album_genres.select().where(album_genres.c.album_id == album_id)
-    ).fetchall()])
     genres = Genre.query.filter(Genre.id.in_(genre_ids)).all() if genre_ids else []
     if len(genres) != len(genre_ids):
         abort(400)
     names = [g.genre for g in genres]
-    if genre_ids == current_ids:
-        return json.dumps(names), 200, {'Content-Type': 'application/json'}
-    # Replace all genre associations
-    db.session.execute(album_genres.delete().where(album_genres.c.album_id == album_id))
-    for gid in genre_ids:
-        db.session.execute(album_genres.insert().values(album_id=album_id, genre_id=gid))
-    album.last_updated = datetime.now(timezone.utc).isoformat()
-    log_change(current_user, f'Set genres of "{album.name}" album to {", ".join(names) or "none"}', album=album)
+    now = datetime.now(timezone.utc).isoformat()
+    if genre_ids != current_genre_ids(album_genres, album_genres.c.album_id, album_id):
+        replace_genres(album_genres, album_genres.c.album_id, album_id, genre_ids)
+        album.last_updated = now
+        log_change(current_user, f'Set genres of "{album.name}" album to {", ".join(names) or "none"}', album=album)
+    # A single-song album's genres are the song's genres, so keep the two in step.
+    if single_song_album_ids([album_id]):
+        song = Song.query.join(AlbumSong, AlbumSong.song_id == Song.id).filter(AlbumSong.album_id == album_id).one()
+        set_song_genres(song, genre_ids, names, now)
     db.session.commit()
     return json.dumps(names), 200, {'Content-Type': 'application/json'}
 
