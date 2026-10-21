@@ -533,14 +533,14 @@ def _collab_labels_from_song_artists(all_song_artists, artist, all_song_misc_art
         with_names = [name for aid, name in d['with']
                       if not (solo_names and aid is not None and aid in d['solo_parent_ids'])]
         parts = []
+        if d['for']:
+            parts.append('(for ' + amp_join(d['for']) + ')')
         if with_names:
             parts.append('(with ' + amp_join(with_names) + ')')
         if solo_names:
             parts.append('(' + amp_join(solo_names) + ' Solo)')
         if d['by']:
             parts.append('(by ' + amp_join(d['by']) + ')')
-        if d['for']:
-            parts.append('(for ' + amp_join(d['for']) + ')')
         if d['feat']:
             parts.append('(feat. ' + amp_join(d['feat']) + ')')
         if parts:

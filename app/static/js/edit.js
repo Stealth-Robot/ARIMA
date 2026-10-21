@@ -1637,6 +1637,7 @@ function _updateCollabLabel(songId, artists) {
         return !(soloNames.length && e.id !== null && soloParentIds[e.id]);
     }).map(function(e) { return e.name; });
     var parts = [];
+    if (forNames.length) parts.push('(for ' + forNames.join(', ') + ')');
     if (mainNames.length) parts.push('(with ' + mainNames.join(', ') + ')');
     if (soloNames.length) {
         var soloJoined = soloNames.length === 1 ? soloNames[0]
@@ -1644,7 +1645,6 @@ function _updateCollabLabel(songId, artists) {
         parts.push('(' + soloJoined + ' Solo)');
     }
     if (byNames.length) parts.push('(by ' + byNames.join(', ') + ')');
-    if (forNames.length) parts.push('(for ' + forNames.join(', ') + ')');
     if (featNames.length) parts.push('(feat. ' + featNames.join(', ') + ')');
     if (parts.length) {
         var label = document.createElement('span');
