@@ -1636,16 +1636,16 @@ function _updateCollabLabel(songId, artists) {
     var mainNames = withEntries.filter(function(e) {
         return !(soloNames.length && e.id !== null && soloParentIds[e.id]);
     }).map(function(e) { return e.name; });
-    var parts = [];
-    if (forNames.length) parts.push('(for ' + forNames.join(', ') + ')');
-    if (mainNames.length) parts.push('(with ' + mainNames.join(', ') + ')');
-    if (soloNames.length) {
-        var soloJoined = soloNames.length === 1 ? soloNames[0]
-            : soloNames.slice(0, -1).join(', ') + ' & ' + soloNames[soloNames.length - 1];
-        parts.push('(' + soloJoined + ' Solo)');
+    // Matches the server's amp_join so a live refresh doesn't change the label's wording.
+    function ampJoin(names) {
+        return names.length <= 1 ? (names[0] || '') : names.slice(0, -1).join(', ') + ' & ' + names[names.length - 1];
     }
-    if (byNames.length) parts.push('(by ' + byNames.join(', ') + ')');
-    if (featNames.length) parts.push('(feat. ' + featNames.join(', ') + ')');
+    var parts = [];
+    if (forNames.length) parts.push('(for ' + ampJoin(forNames) + ')');
+    if (mainNames.length) parts.push('(with ' + ampJoin(mainNames) + ')');
+    if (soloNames.length) parts.push('(' + ampJoin(soloNames) + ' Solo)');
+    if (byNames.length) parts.push('(by ' + ampJoin(byNames) + ')');
+    if (featNames.length) parts.push('(feat. ' + ampJoin(featNames) + ')');
     if (parts.length) {
         var label = document.createElement('span');
         label.style.cssText = 'color: var(--text-secondary); font-style: italic;';
