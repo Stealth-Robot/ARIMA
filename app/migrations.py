@@ -333,6 +333,10 @@ def run_startup_migrations():
             if n:
                 logger.info('Removed %d historical member simul statuses', n)
 
+        # 5. One-off: promote the old releases sheet's songs; remove once it has run in production.
+        from app.flag_sheet_releases import flag_sheet_releases
+        flag_sheet_releases(db)
+
         db.session.commit()
     except Exception:
         db.session.rollback()

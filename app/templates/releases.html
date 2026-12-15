@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "fragments/song_table_macros.html" import user_header_cells, song_card_cell, rating_cells with context %}
+
+{% block content %}
+<div class="px-4 py-6" style="max-width: 56.25rem; margin: 0 auto;">
+    <div class="flex items-center gap-2 mb-4">
+        <h2 class="text-lg font-bold text-primary-text">Releases</h2>
+        <select onchange="location.href='{{ url_for('home.releases') }}?year=' + this.value"
+                class="text-xs py-0.5 px-1.5 rounded bg-secondary-bg text-primary-text border border-border cursor-pointer">
+            {% for y in years %}
+            <option value="{{ y }}"{% if y == year %} selected{% endif %}>{{ y }}</option>
+            {% endfor %}
+        </select>
+        <span class="text-xs text-secondary-text">{{ cards | length }} songs</span>
+    </div>
+    {% if cards %}
+    <div class="discography-scroll-wrapper overflow-x-auto" style="max-width: fit-content; margin: 0 auto;">
+    <table class="text-xs" style="border-collapse: collapse; table-layout: fixed;">
+        <thead>
+            <tr>
+                <th class="py-1 px-2 text-left text-secondary-text" style="width: 5rem; min-width: 5rem; border: none;">Date</th>
+                <th class="py-1 px-2 text-left text-secondary-text" style="width: 12.5rem; min-width: 12.5rem; max-width: 12.5rem; border: none;">Song</th>
+                {{ user_header_cells(cards[0].users) }}
+            </tr>
+        </thead>
+        <tbody>
+            {% for card in cards %}
+            <tr>
+                <td class="border border-grid-line text-secondary-text" style="padding: 0.25rem 0.375rem; width: 5rem; min-width: 5rem; white-space: nowrap;">{{ card.date_str }}</td>
+                {{ song_card_cell(card) }}
+                {{ rating_cells(card.song.id, card.users, card.ratings) }}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+    <p class="text-secondary-text text-sm">No lead or promoted songs released in {{ year }}.</p>
+    {% endif %}
+</div>
+{% endblock %}

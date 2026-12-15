@@ -456,6 +456,40 @@ def song_of_the_day():
     return render_template('song_of_the_day.html', cards=cards, og_sotd=_get_og_sotd())
 
 
+@home_bp.route('/releases')
+@login_required
+def releases():
+    rows = (db.session.query(Song, Album)
+            .join(AlbumSong, AlbumSong.song_id == Song.id)
+            .join(Album, Album.id == AlbumSong.album_id)
+            .options(selectinload(Album.genres))
+            .filter(db.or_(Song.is_lead == True, Song.is_promoted == True),
+                    Album.release_date.isnot(None), Album.release_date != '')
+            .all())
+    # A song's release is its earliest album, so later compilations don't re-list it.
+    first_album = {}
+    for song, album in rows:
+        cur = first_album.get(song.id)
+        if cur is None or album.release_date < cur[1].release_date:
+            first_album[song.id] = (song, album)
+    by_year = {}
+    for song, album in first_album.values():
+        year = album.release_date[:4]
+        if year.isdigit():
+            by_year.setdefault(year, []).append((song, album))
+    years = sorted(by_year, reverse=True)
+    current = str(_est_today().year)
+    year = request.args.get('year') or (current if current in by_year else (years[0] if years else current))
+    cards = []
+    for song, album in sorted(by_year.get(year, []),
+                              key=lambda p: (p[1].release_date, p[0].name.lower())):
+        card = _build_song_card(song, album=album)
+        if card:
+            card['date_str'] = album.release_date
+            cards.append(card)
+    return render_template('releases.html', cards=cards, years=years, year=year)
+
+
 @home_bp.route('/song-of-the-day/set', methods=['POST'])
 @login_required
 @role_required(ADMIN)
