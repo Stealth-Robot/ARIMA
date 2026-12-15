@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 {% from "fragments/song_table_macros.html" import user_header_cells, song_card_cell, rating_cells with context %}
 
+{% block og_title %}A.R.I.M.A. - Releases{% endblock %}
+{% block og_description %}{{ year }} · {{ cards | length }} K-pop lead and promoted release{{ 's' if cards | length != 1 }}{% endblock %}
+
 {% block content %}
 <div class="px-4 py-6" style="max-width: 56.25rem; margin: 0 auto;">
     <div class="flex items-center gap-2 mb-4">
