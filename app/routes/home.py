@@ -459,11 +459,19 @@ def song_of_the_day():
 @home_bp.route('/releases')
 @login_required
 def releases():
+    from app.models.lookups import Country
+    korean = Country.query.filter_by(country='Korean').first()
+    korean_songs = db.union(
+        db.select(ArtistSong.song_id).join(Artist, Artist.id == ArtistSong.artist_id)
+        .where(ArtistSong.artist_is_main == True, Artist.country_id == korean.id),
+        db.select(SongMiscArtist.song_id).join(MiscArtist, MiscArtist.id == SongMiscArtist.misc_artist_id)
+        .where(SongMiscArtist.artist_is_main == True, MiscArtist.country_id == korean.id))
     rows = (db.session.query(Song, Album)
             .join(AlbumSong, AlbumSong.song_id == Song.id)
             .join(Album, Album.id == AlbumSong.album_id)
             .options(selectinload(Album.genres))
             .filter(db.or_(Song.is_lead == True, Song.is_promoted == True),
+                    Song.id.in_(korean_songs),
                     Album.release_date.isnot(None), Album.release_date != '')
             .all())
     # A song's release is its earliest album, so later compilations don't re-list it.

@@ -337,6 +337,10 @@ def run_startup_migrations():
         from app.flag_sheet_releases import flag_sheet_releases
         flag_sheet_releases(db)
 
+        # 5a. One-off: fix two misc artists stored as Korean; remove once it has run in production.
+        from app.fix_misc_artist_countries import fix_misc_artist_countries
+        fix_misc_artist_countries(db)
+
         db.session.commit()
     except Exception:
         db.session.rollback()
